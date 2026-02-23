@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Shield | Incident Reports</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #1e3a8a;
+            --secondary-blue: #3b82f6;
+            --accent-green: #10b981;
+            --alert-red: #ef4444;
+            --bg-gray: #f3f4f6;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gray);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #2563eb 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .reports-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .reports-title {
+            font-size: 2rem;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .reports-subtitle {
+            color: var(--text-light);
+            margin-bottom: 30px;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .report-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border-left: 4px solid var(--secondary-blue);
+            cursor: pointer;
+        }
+
+        .report-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .report-card.threat {
+            border-left-color: var(--alert-red);
+        }
+
+        .report-card.safe {
+            border-left-color: var(--accent-green);
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .report-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .report-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .report-status.safe {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .report-status.threat {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .report-details {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--bg-gray);
+        }
+
+        .report-detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .report-detail-label {
+            color: var(--text-light);
+        }
+
+        .report-detail-value {
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--bg-gray);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .modal-close:hover {
+            color: var(--alert-red);
+        }
+
+        .download-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(30, 58, 138, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <button class="back-btn" onclick="backToDashboard()">
+                ← Back to Dashboard
+            </button>
+            <span class="header-title">📋 Incident Reports</span>
+        </div>
+    </header>
+
+    <div class="reports-container">
+        <h2 class="reports-title">Previous Security Reports</h2>
+        <p class="reports-subtitle">View all historical scan results and security incidents</p>
+        
+        <div class="reports-grid" id="reportsGrid">
+            <!-- Reports will be dynamically inserted -->
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">📋 Detailed Report</h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div id="modalBody">
+                <!-- Content will be inserted dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        if (sessionStorage.getItem('aiShieldAuth') !== 'true') {
+            window.location.href = 'login.html';
+        }
+
+        let currentReport = null;
+
+        function loadReports() {
+            const reports = JSON.parse(localStorage.getItem('aiShieldReports') || '[]');
+            const grid = document.getElementById('reportsGrid');
+            grid.innerHTML = '';
+            
+            if (reports.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h3>No Reports Yet</h3>
+                        <p>Run your first security scan to see reports here</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            reports.forEach(report => {
+                const date = new Date(report.timestamp);
+                const timeAgo = getTimeAgo(date);
+                const statusClass = report.status;
+                const statusText = report.status === 'safe' ? 'SAFE' : 'THREAT';
+                const icon = report.status === 'safe' ? '✅' : '⚠️';
+                
+                const card = document.createElement('div');
+                card.className = `report-card ${statusClass}`;
+                card.innerHTML = `
+                    <div class="report-header">
+                        <div>
+                            <div class="report-icon">${icon}</div>
+                            <h4 style="font-size: 1rem; margin-bottom: 2px;">${report.fileName}</h4>
+                            <span style="font-size: 0.8rem; color: var(--text-light);">File Scan</span>
+                        </div>
+                        <span class="report-status ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="report-details">
+                        <div class="report-detail-row">
+                            <span class="report-detail-label">Security Score</span>
+                            <span class="report-detail-value">${report.score}/100</span>
+                        </div>
+                        <div class="report-detail-row">
+                            <span class="report-detail-label">Threats Found</span>
+                            <span class="report-detail-value">${report.threats}</span>
+                        </div>
+                        <div class="report-detail-row">
+                            <span class="report-detail-label">File Size</span>
+                            <span class="report-detail-value">${report.size}</span>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.85rem; color: var(--text-light);">
+                            🕒 ${timeAgo}
+                        </div>
+                    </div>
+                `;
+                card.onclick = () => viewReportDetail(report);
+                grid.appendChild(card);
+            });
+        }
+
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " years ago";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " months ago";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " days ago";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " hours ago";
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + " minutes ago";
+            return Math.floor(seconds) + " seconds ago";
+        }
+
+        function viewReportDetail(report) {
+            currentReport = report;
+            const modal = document.getElementById('reportModal');
+            const modalBody = document.getElementById('modalBody');
+            
+            const date = new Date(report.timestamp);
+            const statusColor = report.status === 'safe' ? '#10b981' : '#ef4444';
+            
+            modalBody.innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 10px;">📄 File Information</h4>
+                    <div style="padding: 10px; background: var(--bg-gray); border-radius: 8px;">
+                        <p><strong>File Name:</strong> ${report.fileName}</p>
+                        <p><strong>File Size:</strong> ${report.size}</p>
+                        <p><strong>Scan Date:</strong> ${date.toLocaleString()}</p>
+                    </div>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 10px;">🛡️ Security Analysis</h4>
+                    <div style="padding: 10px; background: var(--bg-gray); border-radius: 8px;">
+                        <p><strong>Security Score:</strong> <span style="color: ${statusColor}; font-size: 1.2rem; font-weight: 700;">${report.score}/100</span></p>
+                        <p><strong>Status:</strong> <span style="color: ${statusColor}; font-weight: 700;">${report.status.toUpperCase()}</span></p>
+                        <p><strong>Threats Detected:</strong> ${report.threats}</p>
+                        <p><strong>Scan Duration:</strong> ${report.scanDuration}</p>
+                    </div>
+                </div>
+                <button onclick="downloadReport()" class="download-btn">
+                    📥 Download Report (TXT)
+                </button>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('reportModal').classList.remove('active');
+        }
+
+        function downloadReport() {
+            const report = currentReport;
+            if (!report) return;
+            
+            const date = new Date(report.timestamp);
+            const reportText = `
+AI-SHIELD SECURITY SCAN REPORT
+================================
+
+FILE INFORMATION
+----------------
+File Name: ${report.fileName}
+File Size: ${report.size}
+Scan Date: ${date.toLocaleString()}
+
+SECURITY ANALYSIS
+-----------------
+Security Score: ${report.score}/100
+Status: ${report.status.toUpperCase()}
+Threats Detected: ${report.threats}
+Scan Duration: ${report.scanDuration}
+
+RECOMMENDATIONS
+---------------
+${report.status === 'threat' ? '⚠️ IMMEDIATE ACTION REQUIRED: Quarantine and remove detected threats.' : '✅ No action required. File is safe.'}
+
+---
+Generated by AI-Shield Security System
+© 2026 BCA Group
+            `;
+            
+            const blob = new Blob([reportText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `AI-Shield-Report-${report.id}-${date.toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('📥 Report downloaded successfully!');
+        }
+
+        function backToDashboard() {
+            window.location.href = 'dashboard.html';
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('reportModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('reportModal')) {
+                closeModal();
+            }
+        });
+
+        // Keyboard shortcut
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('reportModal').classList.contains('active')) {
+                    closeModal();
+                } else {
+                    backToDashboard();
+                }
+            }
+        });
+
+        // Initialize on load
+        window.onload = function() {
+            loadReports();
+        };
+
+        console.log('AI-Shield Reports Page');
+    </script>
+</body>
+</html>

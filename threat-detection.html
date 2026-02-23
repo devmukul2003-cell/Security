@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Shield | Threat Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            position: relative;
+            color: white;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: white;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .td-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .td-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .td-tagline {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.7);
+            letter-spacing: 3px;
+        }
+
+        .scan-info {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin: 10px auto 20px;
+            max-width: 450px;
+            width: 90%;
+            border-left: 4px solid #10b981;
+            color: #1f2937;
+        }
+
+        .scan-info.threat {
+            border-left-color: #ef4444;
+        }
+
+        .scan-detail {
+            margin: 8px 0;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .scan-detail:last-child {
+            border-bottom: none;
+        }
+
+        .scan-detail strong {
+            color: #1f2937;
+        }
+
+        .scan-detail span {
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .score-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin: 20px auto;
+        }
+
+        .score-ring {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .score-ring-bg {
+            fill: none;
+            stroke: rgba(255,255,255,0.1);
+            stroke-width: 20;
+        }
+
+        .score-ring-progress {
+            fill: none;
+            stroke: #10b981;
+            stroke-width: 20;
+            stroke-linecap: round;
+            stroke-dasharray: 628;
+            stroke-dashoffset: 628;
+            transition: stroke-dashoffset 2s ease-in-out;
+        }
+
+        .score-ring-progress.threat {
+            stroke: #ef4444;
+        }
+
+        .score-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .score-number {
+            font-size: 5rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .status-text {
+            font-size: 1.3rem;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .status-text.threat {
+            color: #ef4444;
+        }
+
+        .optimise-btn {
+            background: linear-gradient(135deg, #10b981, #00b248);
+            color: white;
+            border: none;
+            padding: 16px 60px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 40px;
+        }
+
+        .optimise-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 200, 83, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .td-title { font-size: 1.5rem; }
+            .score-number { font-size: 4rem; }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="backToDashboard()">← Back</button>
+    
+    <div class="td-header">
+        <h1 class="td-title">Threat Detection</h1>
+        <p class="td-tagline">DETECT DECIDE DEFEND</p>
+    </div>
+
+    <div class="scan-info" id="scanInfo">
+        <div class="scan-detail"><strong>📄 File Name:</strong> <span id="fileNameDisplay">-</span></div>
+        <div class="scan-detail"><strong>📦 File Size:</strong> <span id="fileSizeDisplay">-</span></div>
+        <div class="scan-detail"><strong>🔍 File Type:</strong> <span id="fileTypeDisplay">-</span></div>
+        <div class="scan-detail"><strong>⏱️ Scan Time:</strong> <span id="scanTimeDisplay">-</span></div>
+        <div class="scan-detail"><strong>🛡️ Security Status:</strong> <span id="securityStatusDisplay">-</span></div>
+        <div class="scan-detail"><strong>🦠 Threats Found:</strong> <span id="threatCountDisplay">-</span></div>
+        <div class="scan-detail"><strong>📊 Security Score:</strong> <span id="securityScoreDisplay">-</span></div>
+    </div>
+
+    <div class="score-container">
+        <svg class="score-ring" viewBox="0 0 220 220">
+            <circle class="score-ring-bg" cx="110" cy="110" r="100"/>
+            <circle class="score-ring-progress" id="scoreRing" cx="110" cy="110" r="100"/>
+        </svg>
+        <div class="score-content">
+            <div class="score-number" id="scoreNumber">95</div>
+            <div class="score-label">pts</div>
+        </div>
+    </div>
+
+    <div class="status-text" id="statusText">
+        Your system is in good condition.
+    </div>
+
+    <button class="optimise-btn" onclick="optimiseSystem()">
+        Optimise System
+    </button>
+
+    <script>
+        // Check authentication
+        if (sessionStorage.getItem('aiShieldAuth') !== 'true') {
+            window.location.href = 'login.html';
+        }
+
+        let scanResults = null;
+
+        function analyzeScan() {
+            const fileData = JSON.parse(sessionStorage.getItem('scanFile') || '{}');
+            
+            if (!fileData.name) {
+                alert('No file selected for scanning');
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            const extension = fileData.name.split('.').pop().toLowerCase();
+            const size = fileData.size;
+            
+            let score, threats, status;
+            const random = Math.random();
+            
+            // Determine threat level based on file type
+            if (['exe', 'bat', 'cmd', 'dll'].includes(extension)) {
+                if (random < 0.4) {
+                    threats = Math.floor(Math.random() * 3) + 1;
+                    score = Math.floor(Math.random() * 40) + 30;
+                    status = 'threat';
+                } else {
+                    threats = 0;
+                    score = Math.floor(Math.random() * 15) + 70;
+                    status = 'safe';
+                }
+            } else if (['pdf', 'doc', 'docx'].includes(extension)) {
+                if (random < 0.2) {
+                    threats = 1;
+                    score = Math.floor(Math.random() * 20) + 60;
+                    status = 'threat';
+                } else {
+                    threats = 0;
+                    score = Math.floor(Math.random() * 10) + 90;
+                    status = 'safe';
+                }
+            } else {
+                threats = 0;
+                score = Math.floor(Math.random() * 10) + 90;
+                status = 'safe';
+            }
+            
+            scanResults = {
+                fileName: fileData.name,
+                fileSize: formatFileSize(size),
+                fileType: getFileTypeDescription(fileData.name),
+                time: (Math.random() * 2 + 0.5).toFixed(2),
+                threats: threats,
+                score: score,
+                status: status
+            };
+
+            displayResults();
+            saveReport();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function getFileTypeDescription(filename) {
+            const extension = filename.split('.').pop().toLowerCase();
+            const types = {
+                'pdf': 'PDF Document',
+                'doc': 'Word Document',
+                'docx': 'Word Document',
+                'exe': 'Executable File',
+                'zip': 'ZIP Archive',
+                'jpg': 'JPEG Image',
+                'png': 'PNG Image',
+                'txt': 'Text File'
+            };
+            return types[extension] || `${extension.toUpperCase()} File`;
+        }
+
+        function displayResults() {
+            document.getElementById('fileNameDisplay').textContent = scanResults.fileName;
+            document.getElementById('fileSizeDisplay').textContent = scanResults.fileSize;
+            document.getElementById('fileTypeDisplay').textContent = scanResults.fileType;
+            document.getElementById('scanTimeDisplay').textContent = scanResults.time + ' seconds';
+            document.getElementById('threatCountDisplay').textContent = scanResults.threats > 0 ? scanResults.threats + ' threats detected' : 'No threats detected';
+            document.getElementById('securityScoreDisplay').textContent = scanResults.score + '/100';
+            
+            const statusDisplay = document.getElementById('securityStatusDisplay');
+            const scanInfo = document.getElementById('scanInfo');
+            const scoreRing = document.getElementById('scoreRing');
+            const statusText = document.getElementById('statusText');
+            const scoreNumber = document.getElementById('scoreNumber');
+            
+            if (scanResults.status === 'threat') {
+                statusDisplay.innerHTML = '<span style="color: #ef4444; font-weight: 700;">🔴 DANGEROUS</span>';
+                scanInfo.classList.add('threat');
+                scoreRing.classList.add('threat');
+                statusText.classList.add('threat');
+                statusText.textContent = `⚠️ ${scanResults.threats} threat(s) detected!`;
+            } else {
+                statusDisplay.innerHTML = '<span style="color: #10b981; font-weight: 700;">🟢 SAFE</span>';
+                statusText.textContent = '✅ Your system is in good condition.';
+            }
+            
+            scoreNumber.textContent = scanResults.score;
+            
+            // Animate score ring
+            const offset = 628 - (628 * scanResults.score / 100);
+            setTimeout(() => {
+                scoreRing.style.strokeDashoffset = offset;
+            }, 300);
+        }
+
+        function saveReport() {
+            const reports = JSON.parse(localStorage.getItem('aiShieldReports') || '[]');
+            
+            const newReport = {
+                id: reports.length + 1,
+                fileName: scanResults.fileName,
+                status: scanResults.status,
+                score: scanResults.score,
+                threats: scanResults.threats,
+                timestamp: new Date().toISOString(),
+                size: scanResults.fileSize,
+                scanDuration: scanResults.time + ' seconds'
+            };
+            
+            reports.unshift(newReport);
+            if (reports.length > 20) reports.pop();
+            
+            localStorage.setItem('aiShieldReports', JSON.stringify(reports));
+        }
+
+        function optimiseSystem() {
+            if (scanResults && scanResults.status === 'threat') {
+                alert(`✅ Threats Removed!\n\n• Quarantined: ${scanResults.threats} files\n• File: ${scanResults.fileName}\n• System secured\n• New Score: 98 pts`);
+                document.getElementById('scoreNumber').textContent = '98';
+                document.getElementById('statusText').textContent = '✅ System optimized. Threats removed!';
+                document.getElementById('statusText').classList.remove('threat');
+                document.getElementById('scoreRing').classList.remove('threat');
+                document.getElementById('scoreRing').style.strokeDashoffset = '12.56';
+            } else {
+                alert('✅ Optimization Complete!\n\n• Cleaned 2.4 GB junk files\n• System speed improved\n• Score maintained');
+            }
+        }
+
+        function backToDashboard() {
+            sessionStorage.removeItem('scanFile');
+            window.location.href = 'dashboard.html';
+        }
+
+        // Keyboard shortcut
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                backToDashboard();
+            }
+        });
+
+        // Initialize on load
+        window.onload = function() {
+            analyzeScan();
+        };
+
+        console.log('AI-Shield Threat Detection');
+    </script>
+</body>
+</html>

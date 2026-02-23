@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Shield | Cyber Security System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #1e3a8a;
+            --secondary-blue: #3b82f6;
+            --accent-green: #10b981;
+            --alert-red: #ef4444;
+            --bg-gray: #f3f4f6;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --dark-bg: #0a0f1c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gray);
+            color: var(--text-dark);
+        }
+
+        .page {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Sign In Page */
+        .signin-page {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1e293b 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-box {
+            background: rgba(2, 6, 23, 0.95);
+            padding: 40px;
+            width: 400px;
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(34,197,94,0.2);
+            text-align: center;
+            border: 1px solid rgba(34,197,94,0.3);
+        }
+
+        .login-box h2 {
+            color: #22c55e;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            color: #9ca3af;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 2px solid rgba(34,197,94,0.3);
+            outline: none;
+            font-size: 1rem;
+            background: rgba(15, 23, 42, 0.8);
+            color: #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .login-input:focus {
+            border-color: #22c55e;
+            box-shadow: 0 0 20px rgba(34,197,94,0.3);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #020617;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(34,197,94,0.4);
+        }
+
+        .login-error {
+            color: #ef4444;
+            margin-top: 15px;
+            display: none;
+            font-size: 0.9rem;
+            padding: 10px;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 8px;
+        }
+
+        .login-error.show {
+            display: block;
+        }
+
+        .demo-credentials {
+            margin-top: 20px;
+            padding: 12px;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid #3b82f6;
+            font-size: 0.9rem;
+            color: #9ca3af;
+        }
+
+        .demo-credentials code {
+            color: #3b82f6;
+            font-weight: bold;
+        }
+
+        /* Landing Page */
+        .landing-page {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .landing-content {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 60px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            max-width: 600px;
+        }
+
+        .brand-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+            margin-bottom: 10px;
+        }
+
+        .brand-tagline {
+            font-size: 1.5rem;
+            color: var(--secondary-blue);
+            font-weight: 600;
+            margin-bottom: 15px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .brand-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 40px;
+        }
+
+        .connect-btn {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(30, 58, 138, 0.4);
+        }
+
+        .connect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(30, 58, 138, 0.5);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            background: var(--bg-gray);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #2563eb 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(30, 58, 138, 0.3);
+        }
+
+        /* File Input */
+        #fileInput {
+            display: none;
+        }
+
+        /* Threat Detection Page */
+        .threat-detection-page {
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .td-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .td-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .td-tagline {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.7);
+            letter-spacing: 3px;
+        }
+
+        .scan-info {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin: 10px auto 20px;
+            max-width: 450px;
+            width: 90%;
+            display: none;
+            border-left: 4px solid var(--accent-green);
+        }
+
+        .scan-info.show {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        .scan-info.threat {
+            border-left-color: var(--alert-red);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .scan-detail {
+            margin: 8px 0;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .scan-detail strong {
+            color: var(--text-dark);
+        }
+
+        .scan-detail span {
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .score-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin: 20px auto;
+        }
+
+        .score-ring {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .score-ring-bg {
+            fill: none;
+            stroke: rgba(255,255,255,0.1);
+            stroke-width: 20;
+        }
+
+        .score-ring-progress {
+            fill: none;
+            stroke: var(--accent-green);
+            stroke-width: 20;
+            stroke-linecap: round;
+            stroke-dasharray: 628;
+            stroke-dashoffset: 628;
+            transition: stroke-dashoffset 2s ease-in-out;
+        }
+
+        .score-ring-progress.threat {
+            stroke: var(--alert-red);
+        }
+
+        .score-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .score-number {
+            font-size: 5rem;
+            font-weight: 700;
+            color: white;
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .status-text {
+            font-size: 1.3rem;
+            color: white;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .status-text.threat {
+            color: var(--alert-red);
+        }
+
+        .optimise-btn {
+            background: linear-gradient(135deg, var(--accent-green), #00b248);
+            color: white;
+            border: none;
+            padding: 16px 60px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 40px;
+        }
+
+        .optimise-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 200, 83, 0.5);
+        }
+
+        /* Reports Page */
+        .reports-page {
+            background: var(--bg-gray);
+            min-height: 100vh;
+        }
+
+        .reports-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .reports-title {
+            font-size: 2rem;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .reports-subtitle {
+            color: var(--text-light);
+            margin-bottom: 30px;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .report-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border-left: 4px solid var(--secondary-blue);
+            cursor: pointer;
+        }
+
+        .report-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .report-card.threat {
+            border-left-color: var(--alert-red);
+        }
+
+        .report-card.safe {
+            border-left-color: var(--accent-green);
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .report-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .report-status.safe {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .report-status.threat {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .report-details {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--bg-gray);
+        }
+
+        .report-detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .report-detail-label {
+            color: var(--text-light);
+        }
+
+        .report-detail-value {
+            font-weight: 600;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--bg-gray);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .modal-close:hover {
+            color: var(--alert-red);
+        }
+
+        @media (max-width: 768px) {
+            .brand-title { font-size: 2.5rem; }
+            .landing-content { padding: 40px 30px; }
+            .reports-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Page 1: Sign In -->
+    <div class="page signin-page active" id="signinPage">
+        <div class="login-box">
+            <h2>🛡️ AI-Shield Login</h2>
+            
+            <div class="input-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" class="login-input">
+            </div>
+            
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" class="login-input">
+            </div>
+            
+            <button class="login-btn" onclick="login()">Sign In</button>
+            
+            <p class="login-error" id="errorMsg">⚠️ Invalid username or password</p>
+            
+            <div class="demo-credentials">
+                <strong>Demo Credentials:</strong><br>
+                Username: <code>bcagroup</code><br>
+                Password: <code>bca123</code>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 2: Landing -->
+    <div class="page landing-page" id="landingPage">
+        <div class="landing-content">
+            <h1 class="brand-title">AI-Shield</h1>
+            <p class="brand-tagline">Detect Decide Defend</p>
+            <p class="brand-subtitle">Intelligent Cyber Security Management System</p>
+            
+            <button class="connect-btn" onclick="goToDashboard()">
+                Connect to Dashboard →
+            </button>
+        </div>
+    </div>
+
+    <!-- Page 3: Dashboard -->
+    <div class="page dashboard" id="dashboardPage">
+        <header class="header">
+            <span class="header-title">🛡️ AI-Shield Dashboard</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </header>
+
+        <div class="main-container">
+            <div class="card">
+                <h2>Welcome to AI-Shield</h2>
+                <p style="color: var(--text-light); margin: 15px 0;">Your Intelligent Cyber Security Management System</p>
+                
+                <button class="btn-primary" onclick="triggerFileScan()">
+                    🛡️ Run Security Scan
+                </button>
+                <input type="file" id="fileInput" onchange="handleFileSelect(event)">
+                
+                <button class="btn-primary" onclick="showReports()">
+                    📋 View Incident Reports
+                </button>
+                
+                <button class="btn-primary" onclick="alert('📊 Analytics Dashboard - Coming Soon')">
+                    📊 View Analytics
+                </button>
+                
+                <button class="btn-primary" onclick="alert('🗺️ Threat Map - Coming Soon')">
+                    🗺️ Threat Map
+                </button>
+                
+                <button class="btn-primary" onclick="alert('⚙️ Settings Panel - Coming Soon')">
+                    ⚙️ Settings
+                </button>
+            </div>
+            
+            <div class="card">
+                <h3 style="color: var(--primary-blue); margin-bottom: 15px;">🚨 Recent Alerts</h3>
+                <div style="padding: 15px; background: var(--bg-gray); border-radius: 10px; margin-bottom: 10px; cursor: pointer;" onclick="alert('Phishing Attack Details:\n\nSource: External Email\nTarget: Finance Department\nStatus: Blocked\nTime: 10 minutes ago')">
+                    <strong>Phishing Attack</strong>
+                    <p style="color: var(--text-light); font-size: 0.9rem;">10 minutes ago</p>
+                </div>
+                <div style="padding: 15px; background: var(--bg-gray); border-radius: 10px; margin-bottom: 10px; cursor: pointer;" onclick="alert('Intrusion Attempt Details:\n\nType: Brute Force\nTarget: Admin Panel\nIP: 192.168.1.45\nStatus: Failed (IP Blocked)\nTime: 23 minutes ago')">
+                    <strong>Intrusion Attempt</strong>
+                    <p style="color: var(--text-light); font-size: 0.9rem;">23 minutes ago</p>
+                </div>
+                <div style="padding: 15px; background: var(--bg-gray); border-radius: 10px; cursor: pointer;" onclick="alert('Fraud Activity Details:\n\nType: Payment Anomaly\nAmount: $5,000\nStatus: Under Review\nTime: 45 minutes ago')">
+                    <strong>Fraud Activity</strong>
+                    <p style="color: var(--text-light); font-size: 0.9rem;">45 minutes ago</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 4: Threat Detection -->
+    <div class="page threat-detection-page" id="threatDetectionPage">
+        <button class="back-btn" onclick="backToDashboard()">← Back</button>
+        
+        <div class="td-header">
+            <h1 class="td-title">Threat Detection</h1>
+            <p class="td-tagline">DETECT DECIDE DEFEND</p>
+        </div>
+
+        <div class="scan-info" id="scanInfo">
+            <div class="scan-detail"><strong>📄 File Name:</strong> <span id="fileNameDisplay">-</span></div>
+            <div class="scan-detail"><strong>📦 File Size:</strong> <span id="fileSizeDisplay">-</span></div>
+            <div class="scan-detail"><strong>🔍 File Type:</strong> <span id="fileTypeDisplay">-</span></div>
+            <div class="scan-detail"><strong>⏱️ Scan Time:</strong> <span id="scanTimeDisplay">-</span></div>
+            <div class="scan-detail"><strong>🛡️ Security Status:</strong> <span id="securityStatusDisplay">-</span></div>
+            <div class="scan-detail"><strong>🦠 Threats Found:</strong> <span id="threatCountDisplay">-</span></div>
+            <div class="scan-detail"><strong>📊 Security Score:</strong> <span id="securityScoreDisplay">-</span></div>
+        </div>
+
+        <div class="score-container">
+            <svg class="score-ring" viewBox="0 0 220 220">
+                <circle class="score-ring-bg" cx="110" cy="110" r="100"/>
+                <circle class="score-ring-progress" id="scoreRing" cx="110" cy="110" r="100"/>
+            </svg>
+            <div class="score-content">
+                <div class="score-number" id="scoreNumber">95</div>
+                <div class="score-label">pts</div>
+            </div>
+        </div>
+
+        <div class="status-text" id="statusText">
+            Your system is in good condition.
+        </div>
+
+        <button class="optimise-btn" onclick="optimiseSystem()">
+            Optimise System
+        </button>
+    </div>
+
+    <!-- Page 5: Reports -->
+    <div class="page reports-page" id="reportsPage">
+        <header class="header">
+            <span class="header-title">📋 Incident Reports</span>
+            <button class="logout-btn" onclick="backToD ashboardFromReports()">← Back</button>
+        </header>
+
+        <div class="reports-container">
+            <h2 class="reports-title">Previous Security Reports</h2>
+            <p class="reports-subtitle">View all historical scan results and security incidents</p>
+            
+            <div class="reports-grid" id="reportsGrid">
+                <!-- Reports will be dynamically inserted -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">📋 Detailed Report</h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div id="modalBody">
+                <!-- Content will be inserted dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const AppState = {
+            currentUser: null,
+            selectedFile: null,
+            scanResults: null,
+            previousReports: [
+                {
+                    id: 1,
+                    fileName: 'document_2024.pdf',
+                    status: 'safe',
+                    score: 98,
+                    threats: 0,
+                    timestamp: new Date(Date.now() - 86400000).toISOString(),
+                    size: '2.4 MB',
+                    scanDuration: '1.23 seconds'
+                },
+                {
+                    id: 2,
+                    fileName: 'setup.exe',
+                    status: 'threat',
+                    score: 32,
+                    threats: 5,
+                    timestamp: new Date(Date.now() - 172800000).toISOString(),
+                    size: '15.2 MB',
+                    scanDuration: '2.45 seconds'
+                },
+                {
+                    id: 3,
+                    fileName: 'invoice.docx',
+                    status: 'safe',
+                    score: 96,
+                    threats: 0,
+                    timestamp: new Date(Date.now() - 259200000).toISOString(),
+                    size: '856 KB',
+                    scanDuration: '0.89 seconds'
+                }
+            ],
+            currentReport: null
+        };
+
+        // Login Function
+        function login() {
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value.trim();
+            const errorMsg = document.getElementById("errorMsg");
+
+            if (username === "bcagroup" && password === "bca123") {
+                AppState.currentUser = username;
+                errorMsg.classList.remove("show");
+                navigateToPage('landingPage');
+            } else {
+                errorMsg.classList.add("show");
+            }
+        }
+
+        // Navigate to Dashboard
+        function goToDashboard() {
+            navigateToPage('dashboardPage');
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                AppState.currentUser = null;
+                document.getElementById("username").value = '';
+                document.getElementById("password").value = '';
+                document.getElementById("errorMsg").classList.remove("show");
+                navigateToPage('signinPage');
+            }
+        }
+
+        // Page Navigation Helper
+        function navigateToPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // File Scanning Functions
+        function triggerFileScan() {
+            document.getElementById('fileInput').click();
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            AppState.selectedFile = file;
+            const results = analyzeFile(file);
+            AppState.scanResults = results;
+            
+            // Simulate scanning delay
+            setTimeout(() => {
+                showScanResults(results);
+                saveReport(results);
+            }, 1500);
+        }
+
+        function analyzeFile(file) {
+            const extension = file.name.split('.').pop().toLowerCase();
+            const size = file.size;
+            
+            let score, threats, status;
+            const random = Math.random();
+            
+            // Determine threat level based on file type
+            if (['exe', 'bat', 'cmd', 'dll'].includes(extension)) {
+                if (random < 0.4) {
+                    threats = Math.floor(Math.random() * 3) + 1;
+                    score = Math.floor(Math.random() * 40) + 30;
+                    status = 'threat';
+                } else {
+                    threats = 0;
+                    score = Math.floor(Math.random() * 15) + 70;
+                    status = 'safe';
+                }
+            } else if (['pdf', 'doc', 'docx'].includes(extension)) {
+                if (random < 0.2) {
+                    threats = 1;
+                    score = Math.floor(Math.random() * 20) + 60;
+                    status = 'threat';
+                } else {
+                    threats = 0;
+                    score = Math.floor(Math.random() * 10) + 90;
+                    status = 'safe';
+                }
+            } else {
+                threats = 0;
+                score = Math.floor(Math.random() * 10) + 90;
+                status = 'safe';
+            }
+            
+            return {
+                fileName: file.name,
+                fileSize: formatFileSize(size),
+                fileType: getFileTypeDescription(file.name),
+                time: (Math.random() * 2 + 0.5).toFixed(2),
+                threats: threats,
+                score: score,
+                status: status
+            };
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function getFileTypeDescription(filename) {
+            const extension = filename.split('.').pop().toLowerCase();
+            const types = {
+                'pdf': 'PDF Document',
+                'doc': 'Word Document',
+                'docx': 'Word Document',
+                'exe': 'Executable File',
+                'zip': 'ZIP Archive',
+                'jpg': 'JPEG Image',
+                'png': 'PNG Image',
+                'txt': 'Text File'
+            };
+            return types[extension] || `${extension.toUpperCase()} File`;
+        }
+
+        function showScanResults(results) {
+            navigateToPage('threatDetectionPage');
+            
+            document.getElementById('fileNameDisplay').textContent = results.fileName;
+            document.getElementById('fileSizeDisplay').textContent = results.fileSize;
+            document.getElementById('fileTypeDisplay').textContent = results.fileType;
+            document.getElementById('scanTimeDisplay').textContent = results.time + ' seconds';
+            document.getElementById('threatCountDisplay').textContent = results.threats > 0 ? results.threats + ' threats detected' : 'No threats detected';
+            document.getElementById('securityScoreDisplay').textContent = results.score + '/100';
+            
+            const statusDisplay = document.getElementById('securityStatusDisplay');
+            const scanInfo = document.getElementById('scanInfo');
+            const scoreRing = document.getElementById('scoreRing');
+            const statusText = document.getElementById('statusText');
+            const scoreNumber = document.getElementById('scoreNumber');
+            
+            if (results.status === 'threat') {
+                statusDisplay.innerHTML = '<span style="color: #ef4444; font-weight: 700;">🔴 DANGEROUS</span>';
+                scanInfo.classList.add('threat');
+                scoreRing.classList.add('threat');
+                statusText.classList.add('threat');
+                statusText.textContent = `⚠️ ${results.threats} threat(s) detected!`;
+            } else {
+                statusDisplay.innerHTML = '<span style="color: #10b981; font-weight: 700;">🟢 SAFE</span>';
+                scanInfo.classList.remove('threat');
+                scoreRing.classList.remove('threat');
+                statusText.classList.remove('threat');
+                statusText.textContent = '✅ Your system is in good condition.';
+            }
+            
+            scoreNumber.textContent = results.score;
+            scanInfo.classList.add('show');
+            
+            // Animate score ring
+            const offset = 628 - (628 * results.score / 100);
+            setTimeout(() => {
+                scoreRing.style.strokeDashoffset = offset;
+            }, 300);
+        }
+
+        function saveReport(results) {
+            const newReport = {
+                id: AppState.previousReports.length + 1,
+                fileName: results.fileName,
+                status: results.status,
+                score: results.score,
+                threats: results.threats,
+                timestamp: new Date().toISOString(),
+                size: results.fileSize,
+                scanDuration: results.time + ' seconds'
+            };
+            AppState.previousReports.unshift(newReport);
+            if (AppState.previousReports.length > 20) AppState.previousReports.pop();
+        }
+
+        function backToDashboard() {
+            document.getElementById('scanInfo').classList.remove('show');
+            document.getElementById('scoreRing').style.strokeDashoffset = '628';
+            document.getElementById('fileInput').value = '';
+            navigateToPage('dashboardPage');
+        }
+
+        function optimiseSystem() {
+            const results = AppState.scanResults;
+            if (results && results.status === 'threat') {
+                alert(`✅ Threats Removed!\n\n• Quarantined: ${results.threats} files\n• File: ${results.fileName}\n• System secured\n• New Score: 98 pts`);
+                document.getElementById('scoreNumber').textContent = '98';
+                document.getElementById('statusText').textContent = '✅ System optimized. Threats removed!';
+                document.getElementById('statusText').classList.remove('threat');
+                document.getElementById('scoreRing').classList.remove('threat');
+                document.getElementById('scoreRing').style.strokeDashoffset = '12.56';
+            } else {
+                alert('✅ Optimization Complete!\n\n• Cleaned 2.4 GB junk files\n• System speed improved\n• Score maintained');
+            }
+        }
+
+        // Reports Functions
+        function showReports() {
+            navigateToPage('reportsPage');
+            renderReports();
+        }
+
+        function backToDashboardFromReports() {
+            navigateToPage('dashboardPage');
+        }
+
+        function renderReports() {
+            const grid = document.getElementById('reportsGrid');
+            grid.innerHTML = '';
+            
+            if (AppState.previousReports.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; color: var(--text-light); padding: 40px;">No reports yet. Run your first security scan!</p>';
+                return;
+            }
+            
+            AppState.previousReports.forEach(report => {
+                const date = new Date(report.timestamp);
+                const timeAgo = getTimeAgo(date);
+                const statusClass = report.status;
+                const statusText = report.status === 'safe' ? 'SAFE' : 'THREAT';
+                const icon = report.status === 'safe' ? '✅' : '⚠️';
+                
+                const card = document.createElement('div');
+                card.className = `report-card ${statusClass}`;
+                card.innerHTML = `
+                    <div class="report-header">
+                        <div>
+                            <div style="font-size: 1.5rem; margin-bottom: 5px;">${icon}</div>
+                            <h4 style="font-size: 1rem; margin-bottom: 2px;">${report.fileName}</h4>
+                            <span style="font-size: 0.8rem; color: var(--text-light);">File Scan</span>
+                        </div>
+                        <span class="report-status ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="report-details">
+                        <div class="report-detail-row">
+                            <span class="report-detail-label">Security Score</span>
+                            <span class="report-detail-value">${report.score}/100</span>
+                        </div>
+                        <div class="report-detail-row">
+                            <span class="report-detail-label">Threats Found</span>
+                            <span class="report-detail-value">${report.threats}</span>
+                        </div>
+                        <div class="report-detail-row">
+                            <span class="report-detail-label">File Size</span>
+                            <span class="report-detail-value">${report.size}</span>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.85rem; color: var(--text-light);">
+                            🕒 ${timeAgo}
+                        </div>
+                    </div>
+                `;
+                card.onclick = () => viewReportDetail(report);
+                grid.appendChild(card);
+            });
+        }
+
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " years ago";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " months ago";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " days ago";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " hours ago";
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + " minutes ago";
+            return Math.floor(seconds) + " seconds ago";
+        }
+
+        function viewReportDetail(report) {
+            AppState.currentReport = report;
+            const modal = document.getElementById('reportModal');
+            const modalBody = document.getElementById('modalBody');
+            
+            const date = new Date(report.timestamp);
+            const statusColor = report.status === 'safe' ? '#10b981' : '#ef4444';
+            
+            modalBody.innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 10px;">📄 File Information</h4>
+                    <div style="padding: 10px; background: var(--bg-gray); border-radius: 8px;">
+                        <p><strong>File Name:</strong> ${report.fileName}</p>
+                        <p><strong>File Size:</strong> ${report.size}</p>
+                        <p><strong>Scan Date:</strong> ${date.toLocaleString()}</p>
+                    </div>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 10px;">🛡️ Security Analysis</h4>
+                    <div style="padding: 10px; background: var(--bg-gray); border-radius: 8px;">
+                        <p><strong>Security Score:</strong> <span style="color: ${statusColor}; font-size: 1.2rem; font-weight: 700;">${report.score}/100</span></p>
+                        <p><strong>Status:</strong> <span style="color: ${statusColor}; font-weight: 700;">${report.status.toUpperCase()}</span></p>
+                        <p><strong>Threats Detected:</strong> ${report.threats}</p>
+                        <p><strong>Scan Duration:</strong> ${report.scanDuration}</p>
+                    </div>
+                </div>
+                <button onclick="downloadReport()" style="width: 100%; padding: 15px; background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue)); color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer;">
+                    📥 Download Report (TXT)
+                </button>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('reportModal').classList.remove('active');
+        }
+
+        function downloadReport() {
+            const report = AppState.currentReport;
+            if (!report) return;
+            
+            const date = new Date(report.timestamp);
+            const reportText = `
+AI-SHIELD SECURITY SCAN REPORT
+================================
+
+FILE INFORMATION
+----------------
+File Name: ${report.fileName}
+File Size: ${report.size}
+Scan Date: ${date.toLocaleString()}
+
+SECURITY ANALYSIS
+-----------------
+Security Score: ${report.score}/100
+Status: ${report.status.toUpperCase()}
+Threats Detected: ${report.threats}
+Scan Duration: ${report.scanDuration}
+
+RECOMMENDATIONS
+---------------
+${report.status === 'threat' ? '⚠️ IMMEDIATE ACTION REQUIRED: Quarantine and remove detected threats.' : '✅ No action required. File is safe.'}
+
+---
+Generated by AI-Shield Security System
+© 2026 BCA Group
+            `;
+            
+            const blob = new Blob([reportText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `AI-Shield-Report-${report.id}-${date.toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('📥 Report downloaded successfully!');
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            const activePage = document.querySelector('.page.active');
+            
+            if (e.key === 'Enter' && activePage.id === 'signinPage') {
+                login();
+            } else if (e.key === 'Enter' && activePage.id === 'landingPage') {
+                goToDashboard();
+            } else if (e.key === 'Escape') {
+                if (document.getElementById('reportModal').classList.contains('active')) {
+                    closeModal();
+                } else if (activePage.id === 'threatDetectionPage') {
+                    backToDashboard();
+                } else if (activePage.id === 'reportsPage') {
+                    backToDashboardFromReports();
+                } else if (activePage.id === 'dashboardPage') {
+                    logout();
+                }
+            }
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('reportModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('reportModal')) {
+                closeModal();
+            }
+        });
+
+        console.log('AI-Shield Initialized');
+        console.log('Login: bcagroup / bca123');
+    </script>
+</body>
+</html>

@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Shield | Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #1e3a8a;
+            --secondary-blue: #3b82f6;
+            --accent-green: #10b981;
+            --alert-red: #ef4444;
+            --bg-gray: #f3f4f6;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gray);
+            color: var(--text-dark);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #2563eb 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-green);
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-avatar {
+            width: 35px;
+            height: 35px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .welcome-section {
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .welcome-subtitle {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr 350px;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--bg-gray);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .data-source-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+
+        .data-source-item:hover {
+            background: var(--bg-gray);
+            border-color: var(--secondary-blue);
+            transform: translateX(5px);
+        }
+
+        .data-source-item.active {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--secondary-blue);
+        }
+
+        .source-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .source-info {
+            flex: 1;
+        }
+
+        .source-info h4 {
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            margin-bottom: 3px;
+        }
+
+        .source-info p {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .center-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .threat-level-container {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .threat-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--text-dark);
+        }
+
+        .threat-title .high {
+            color: var(--alert-red);
+            animation: flash 2s infinite;
+        }
+
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .gauge-container {
+            position: relative;
+            width: 300px;
+            height: 180px;
+            margin: 0 auto 40px;
+        }
+
+        .gauge-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .gauge-arc-bg {
+            fill: none;
+            stroke: #e5e7eb;
+            stroke-width: 40;
+        }
+
+        .gauge-arc-green {
+            fill: none;
+            stroke: var(--accent-green);
+            stroke-width: 40;
+        }
+
+        .gauge-arc-yellow {
+            fill: none;
+            stroke: #fbbf24;
+            stroke-width: 40;
+        }
+
+        .gauge-arc-red {
+            fill: none;
+            stroke: var(--alert-red);
+            stroke-width: 40;
+        }
+
+        .gauge-needle {
+            fill: var(--alert-red);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            transform-origin: 150px 150px;
+            transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: rotate(75deg);
+        }
+
+        .gauge-center {
+            fill: white;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .gauge-labels {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(30, 58, 138, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(30, 58, 138, 0.3);
+        }
+
+        .btn-view-reports {
+            width: 100%;
+            padding: 16px 24px;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 4px 6px rgba(30, 58, 138, 0.2);
+        }
+
+        .btn-view-reports:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(30, 58, 138, 0.3);
+            background: #2563eb;
+        }
+
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            background: var(--bg-gray);
+            border-left: 4px solid var(--alert-red);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .alert-item:hover {
+            background: #fee;
+            transform: translateX(5px);
+        }
+
+        .alert-icon {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-content h4 {
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .alert-content p {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .welcome-title {
+                font-size: 2rem;
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <span class="header-title">🛡️ AI-Shield</span>
+            <span class="status-badge">LIVE</span>
+        </div>
+        <div class="header-right">
+            <div class="admin-profile">
+                <div class="admin-avatar">B</div>
+                <span id="adminName">BCA Group</span>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="welcome-section">
+            <h2 class="welcome-title">Welcome to AI-Shield</h2>
+            <p class="welcome-subtitle">Your Intelligent Cyber Security Management System</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Left Sidebar - Data Sources -->
+            <div class="card">
+                <div class="card-header">
+                    <span>�</span> Data Sources
+                </div>
+                
+                <button class="data-source-item active" onclick="selectSource(this)">
+                    <div class="source-icon">🖥️</div>
+                    <div class="source-info">
+                        <h4>Network Logs</h4>
+                        <p>Real-time monitoring</p>
+                    </div>
+                </button>
+
+                <button class="data-source-item" onclick="selectSource(this)">
+                    <div class="source-icon">✉️</div>
+                    <div class="source-info">
+                        <h4>Emails & SMS</h4>
+                        <p>Communication scan</p>
+                    </div>
+                </button>
+
+                <button class="data-source-item" onclick="selectSource(this)">
+                    <div class="source-icon">📹</div>
+                    <div class="source-info">
+                        <h4>CCTV Footage</h4>
+                        <p>Visual surveillance</p>
+                    </div>
+                </button>
+
+                <button class="data-source-item" onclick="selectSource(this)">
+                    <div class="source-icon">👤</div>
+                    <div class="source-info">
+                        <h4>User Activity</h4>
+                        <p>Behavior analysis</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Center Panel - Threat Level -->
+            <div class="center-panel">
+                <div class="card">
+                    <div class="threat-level-container">
+                        <h3 class="threat-title">Threat Level <span class="high">HIGH</span></h3>
+                        
+                        <div class="gauge-container">
+                            <svg class="gauge-svg" viewBox="0 0 300 180">
+                                <path class="gauge-arc-bg" d="M 50 150 A 100 100 0 0 1 250 150"/>
+                                <path class="gauge-arc-green" d="M 50 150 A 100 100 0 0 1 120 63.4"/>
+                                <path class="gauge-arc-yellow" d="M 120 63.4 A 100 100 0 0 1 180 63.4"/>
+                                <path class="gauge-arc-red" d="M 180 63.4 A 100 100 0 0 1 250 150"/>
+                                <polygon class="gauge-needle" points="150,150 145,70 150,60 155,70"/>
+                                <circle class="gauge-center" cx="150" cy="150" r="15"/>
+                                <circle fill="#1e293b" cx="150" cy="150" r="5"/>
+                            </svg>
+                            <div class="gauge-labels">
+                                <span>LOW</span>
+                                <span>MED</span>
+                                <span>HIGH</span>
+                            </div>
+                        </div>
+
+                        <button class="btn-primary" onclick="triggerFileScan()">
+                            <span>🛡️</span> Run Security Scan
+                        </button>
+                        <input type="file" id="fileInput" onchange="handleFileSelect(event)">
+                        
+                        <button class="btn-view-reports" onclick="goToReports()">
+                            <span>📋</span>
+                            View Incident Reports
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar - Recent Alerts -->
+            <div class="card">
+                <div class="card-header">
+                    <span>🚨</span> Recent Alerts
+                </div>
+
+                <button class="alert-item" onclick="showAlert('phishing')">
+                    <div class="alert-icon">🎣</div>
+                    <div class="alert-content">
+                        <h4>Phishing Attack</h4>
+                        <p>10m ago</p>
+                    </div>
+                </button>
+
+                <button class="alert-item" onclick="showAlert('intrusion')">
+                    <div class="alert-icon">🥷</div>
+                    <div class="alert-content">
+                        <h4>Intrusion Attempt</h4>
+                        <p>23m ago</p>
+                    </div>
+                </button>
+
+                <button class="alert-item" onclick="showAlert('fraud')">
+                    <div class="alert-icon">💳</div>
+                    <div class="alert-content">
+                        <h4>Fraud Activity</h4>
+                        <p>45m ago</p>
+                    </div>
+                </button>
+
+                <div style="margin-top: 20px; padding: 15px; background: rgba(16, 185, 129, 0.1); border-radius: 10px; border-left: 4px solid var(--accent-green);">
+                    <small style="color: var(--text-light); display: block; margin-bottom: 5px;">System Status</small>
+                    <strong style="color: var(--accent-green);">All systems operational</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        if (sessionStorage.getItem('aiShieldAuth') !== 'true') {
+            window.location.href = 'login.html';
+        }
+
+        // Set admin name
+        const username = sessionStorage.getItem('aiShieldUser') || 'Admin';
+        document.getElementById('adminName').textContent = username.toUpperCase();
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                sessionStorage.removeItem('aiShieldAuth');
+                sessionStorage.removeItem('aiShieldUser');
+                window.location.href = 'login.html';
+            }
+        }
+
+        function triggerFileScan() {
+            document.getElementById('fileInput').click();
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // Store file info in sessionStorage
+            sessionStorage.setItem('scanFile', JSON.stringify({
+                name: file.name,
+                size: file.size,
+                type: file.type
+            }));
+            
+            // Redirect to threat detection page
+            window.location.href = 'threat-detection.html';
+        }
+
+        function goToReports() {
+            window.location.href = 'reports.html';
+        }
+
+        function selectSource(element) {
+            document.querySelectorAll('.data-source-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        function showAlert(type) {
+            const alerts = {
+                'phishing': 'Phishing Attack Details:\n\nSource: External Email\nTarget: Finance Department\nStatus: Blocked\nAction Taken: Quarantined\nTime: 10 minutes ago',
+                'intrusion': 'Intrusion Attempt Details:\n\nType: Brute Force\nTarget: Admin Panel\nIP: 192.168.1.45\nStatus: Failed (IP Blocked)\nTime: 23 minutes ago',
+                'fraud': 'Fraud Activity Details:\n\nType: Payment Anomaly\nAmount: $5,000\nStatus: Under Review\nAlert Level: Medium\nTime: 45 minutes ago'
+            };
+            alert(alerts[type] || 'Alert details not available');
+        }
+
+        // Keyboard shortcut
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                logout();
+            }
+        });
+
+        console.log('AI-Shield Dashboard');
+    </script>
+</body>
+</html>
